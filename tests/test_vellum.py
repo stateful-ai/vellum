@@ -89,3 +89,29 @@ class GeographyTests(unittest.TestCase):
         a = render_world(generate_world("placeworld"), color=False)
         b = render_world(generate_world("placeworld"), color=False)
         self.assertEqual(a, b)
+
+
+class JsonExportTests(unittest.TestCase):
+    def test_to_dict_is_json_round_trippable(self):
+        import json
+        from vellum.world import to_dict
+        d = to_dict(generate_world("oldsalt", n_nations=3))
+        s = json.dumps(d)                       # must serialize cleanly
+        back = json.loads(s)
+        self.assertEqual(back["seed"], "oldsalt")
+        self.assertEqual(len(back["nations"]), 3)
+        self.assertTrue(back["features"])
+        # terrain is a list of equal-width row strings
+        self.assertTrue(all(isinstance(r, str) for r in back["terrain"]))
+        self.assertEqual(len({len(r) for r in back["terrain"]}), 1)
+
+    def test_cli_json_flag(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from vellum.__main__ import main
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["oldsalt", "-n", "2", "--json"])
+        d = json.loads(buf.getvalue())
+        self.assertEqual(len(d["nations"]), 2)

@@ -8,10 +8,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 from .render import render_world
-from .world import generate_world
+from .world import generate_world, to_dict
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,12 +24,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--height", type=int, default=18)
     p.add_argument("--no-color", action="store_true",
                    help="plain output (also the default when piped)")
+    p.add_argument("--json", action="store_true",
+                   help="emit the world as JSON instead of the rendered page")
     args = p.parse_args(argv)
 
-    color = not args.no_color and sys.stdout.isatty()
     world = generate_world(
         args.seed, n_nations=args.nations, width=args.width, height=args.height,
     )
+    if args.json:
+        json.dump(to_dict(world), sys.stdout, indent=2, ensure_ascii=False)
+        sys.stdout.write("\n")
+        return 0
+    color = not args.no_color and sys.stdout.isatty()
     sys.stdout.write(render_world(world, color=color))
     return 0
 

@@ -71,3 +71,21 @@ class RenderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeographyTests(unittest.TestCase):
+    def test_world_has_named_features_and_seated_nations(self):
+        w = generate_world("oldsalt", n_nations=4)
+        self.assertTrue(w.features)
+        for f in w.features:
+            self.assertTrue(f.name.startswith("the "))
+            self.assertNotEqual(w.terrain[f.y][f.x], "")  # sits on the map
+        # Every nation has a sense of place.
+        self.assertTrue(all(n.seat for n in w.nations))
+
+    def test_geography_renders_and_is_deterministic(self):
+        out = render_world(generate_world("oldsalt"), color=False)
+        self.assertIn("Geography", out)
+        a = render_world(generate_world("placeworld"), color=False)
+        b = render_world(generate_world("placeworld"), color=False)
+        self.assertEqual(a, b)

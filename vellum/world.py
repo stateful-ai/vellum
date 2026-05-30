@@ -18,6 +18,15 @@ _GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 @dataclass(frozen=True)
+class Feature:
+    name: str        # full landmark name, e.g. "the Korvath Range"
+    kind: str        # Range / Wood / Sea / …
+    glyph: str       # the biome glyph it sits on
+    x: int
+    y: int
+
+
+@dataclass(frozen=True)
 class Nation:
     id: int
     glyph: str
@@ -28,6 +37,7 @@ class Nation:
     motto: str
     x: int
     y: int
+    seat: str = ""   # "on the edge of the Thornwood" — its place in the world
 
     @property
     def full_name(self) -> str:
@@ -54,6 +64,7 @@ class World:
     width: int
     height: int
     terrain: tuple[tuple[str, ...], ...]   # rows of biome glyphs
+    features: tuple[Feature, ...]
     nations: tuple[Nation, ...]
     relations: tuple[Relation, ...]
     history: tuple[Event, ...]
@@ -112,7 +123,41 @@ def _land_cells(terrain: tuple[tuple[str, ...], ...]) -> list[tuple[int, int]]:
     ]
 
 
-def _make_nations(rng: random.Random, terrain, n: int) -> tuple[Nation, ...]:
+def _make_features(rng: random.Random, terrain, count: int) -> tuple[Feature, ...]:
+    """Name a handful of distinctive landmarks (a range, a wood, a sea…),
+    spread across the map — the world's sense of place."""
+    cells = [
+        (x, y, g)
+        for y, row in enumerate(terrain)
+        for x, g in enumerate(row)
+        if g in lexicon.FEATURE_KINDS
+    ]
+    rng.shuffle(cells)
+    names = list(lexicon.FEATURE_NAMES)
+    rng.shuffle(names)
+    features: list[Feature] = []
+    chosen: list[tuple[int, int]] = []
+    for x, y, g in cells:
+        if not names or len(features) >= count:
+            break
+        if all((x - c[0]) ** 2 + (y - c[1]) ** 2 >= 25 for c in chosen):
+            kind = rng.choice(lexicon.FEATURE_KINDS[g])
+            features.append(Feature(
+                name=f"the {names.pop()} {kind}", kind=kind, glyph=g, x=x, y=y))
+            chosen.append((x, y))
+    return tuple(features)
+
+
+def _seat_for(rng: random.Random, x: int, y: int,
+              features: tuple[Feature, ...]) -> str:
+    if not features:
+        return ""
+    near = min(features, key=lambda f: (f.x - x) ** 2 + (f.y - y) ** 2)
+    return f"{rng.choice(lexicon.SEAT_VERBS)} {near.name}"
+
+
+def _make_nations(rng: random.Random, terrain, features: tuple[Feature, ...],
+                  n: int) -> tuple[Nation, ...]:
     land = _land_cells(terrain)
     rng.shuffle(land)
     # Spread capitals: greedily take cells far from already-chosen ones.
@@ -136,6 +181,7 @@ def _make_nations(rng: random.Random, terrain, n: int) -> tuple[Nation, ...]:
         nations.append(Nation(
             id=i, glyph=_GLYPHS[i], name=name, government=gov, culture=culture,
             capital=capital, motto=motto, x=x, y=y,
+            seat=_seat_for(rng, x, y, features),
         ))
     return tuple(nations)
 
@@ -195,10 +241,11 @@ def generate_world(seed: str, *, n_nations: int = 5,
     n_nations = max(2, min(n_nations, len(_GLYPHS)))
     rng = random.Random(_seed_int(seed))
     terrain = _make_terrain(rng, width, height)
-    nations = _make_nations(rng, terrain, n_nations)
+    features = _make_features(rng, terrain, count=max(3, n_nations))
+    nations = _make_nations(rng, terrain, features, n_nations)
     relations = _make_relations(rng, nations)
     history = _make_history(rng, nations, relations)
     return World(
         seed=str(seed), width=width, height=height, terrain=terrain,
-        nations=nations, relations=relations, history=history,
+        features=features, nations=nations, relations=relations, history=history,
     )

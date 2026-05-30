@@ -67,8 +67,19 @@ def _render_legend(world: World, color: bool) -> str:
         gc = _NATION_FG[nat.id % len(_NATION_FG)]
         head = _c(f"1;{gc}", f"{nat.glyph}  {nat.name}", color)
         lines.append(f"  {head} — {_c('2', nat.full_name, color)}")
-        lines.append(f"       {nat.culture}; capital {_c('1', nat.capital, color)}")
+        seat = f", {nat.seat}" if nat.seat else ""
+        lines.append(f"       {nat.culture}; capital {_c('1', nat.capital, color)}"
+                     f"{_c('2', seat, color)}")
         lines.append(f"       {_c('3', '“' + nat.motto + '”', color)}")
+    return "\n".join(lines)
+
+
+def _render_geography(world: World, color: bool) -> str:
+    if not world.features:
+        return ""
+    lines = [_c("1", "Geography", color)]
+    for f in world.features:
+        lines.append(f"  {_c('2', '◇', color)} {f.name}")
     return "\n".join(lines)
 
 
@@ -99,6 +110,7 @@ def render_world(world: World, *, color: bool = True) -> str:
     blocks = [
         f"{title}\n{sub}",
         _render_map(world, color),
+        _render_geography(world, color),
         _render_legend(world, color),
         _render_relations(world, color),
         _render_history(world, color),

@@ -100,3 +100,25 @@ WONDER_EVENTS = (
     "{year} — {a} raises a wall said to outlast its makers.",
     "{year} — a golden age dawns in {a}; its coins reach distant shores.",
 )
+
+# Geographic features — a biome glyph maps to the *kind* of landmark it forms;
+# a feature reads as "the <Name> <Kind>" (e.g. "the Korvath Range"). The seat
+# verb describes how a nation sits by it ("on the edge of the Thornwood").
+FEATURE_KINDS = {
+    "~": ("Sea", "Gulf", "Strait", "Deeps"),
+    "^": ("Range", "Peaks", "Spine", "Heights"),
+    "*": ("Wood", "Forest", "Wilds", "Greenwood"),
+    ":": ("Waste", "Sands", "Desert", "Barrens"),
+    "%": ("Fens", "Marsh", "Mire", "Sloughs"),
+    '"': ("Downs", "Steppe", "Grasslands", "Reach"),
+    ".": ("Plains", "Flats", "Lowlands", "Meadows"),
+}
+FEATURE_NAMES = (
+    "Korvath", "Thornwood", "Sael", "Mirelands", "Drum", "Ashen", "Hollow",
+    "Sunder", "Vael", "Old", "Grey", "Whitewater", "Black", "Long", "Dawn",
+    "Storm", "Silent", "Amber", "Frost", "Hightower", "Ral", "Sorrow",
+)
+SEAT_VERBS = (
+    "on the edge of", "in the shadow of", "hard by", "astride", "below",
+    "at the foot of", "along", "within sight of", "north of", "guarding",
+)

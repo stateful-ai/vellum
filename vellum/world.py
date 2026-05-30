@@ -8,7 +8,7 @@ you can share, and a friend who types it sees the same world you did.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from . import lexicon
 
@@ -233,6 +233,15 @@ def _make_history(rng: random.Random, nations, relations) -> tuple[Event, ...]:
         events.append(Event(year, tmpl.format(year=year, a=nat.name)))
     events.sort(key=lambda e: e.year)
     return tuple(events)
+
+
+def to_dict(world: World) -> dict:
+    """The world as plain JSON-serializable data — a seed is an address, so the
+    world it resolves to should be portable (share it, diff it, build on it).
+    ``terrain`` is flattened to a list of row strings for compactness."""
+    data = asdict(world)
+    data["terrain"] = ["".join(row) for row in world.terrain]
+    return data
 
 
 def generate_world(seed: str, *, n_nations: int = 5,

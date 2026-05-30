@@ -50,6 +50,7 @@ python -m vellum                 # the world of the day
 python -m vellum oldsalt         # a named seed — shareable, same world for everyone
 python -m vellum oldsalt -n 7    # seven nations
 python -m vellum oldsalt --no-color > world.txt   # plain text (also the default when piped)
+python -m vellum oldsalt --json > world.json      # the whole world as data — share it, diff it, build on it
 ```
 
 Or as a library:
